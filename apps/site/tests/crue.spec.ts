@@ -1,18 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
+import { mockBasemap } from "./basemap";
 
 /** Smoke tests for the /crue flood map (tiles mocked, Hub'Eau mocked out). */
-
-const TILE_PNG = Buffer.from(
-  "iVBORw0KGgoAAAABAAAAAQCAYAAAAf8/9hAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-  "base64",
-);
 
 async function setup(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await page.route("**/*.basemaps.cartocdn.com/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: TILE_PNG }),
-  );
+  await mockBasemap(page);
   // keep the suite hermetic: no live Seine level in tests
   await page.route("**/hubeau.eaufrance.fr/**", (route) =>
     route.fulfill({ contentType: "application/json", body: '{"data":[]}' }),

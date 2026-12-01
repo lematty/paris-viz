@@ -176,7 +176,7 @@ export const FLUX: Record<Lang, FluxStrings> = {
     pause: "Pause",
     speed: "Speed",
     time: "Time",
-    footer: "Timetables: Île-de-France Mobilités · Basemap © OpenStreetMap © CARTO",
+    footer: "Timetables: Île-de-France Mobilités · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
     sheetToggle: "Expand or collapse the panel",
     dayAria: "Day type",
     days: { weekday: "Weekday", saturday: "Saturday", sunday: "Sunday" },
@@ -192,7 +192,7 @@ export const FLUX: Record<Lang, FluxStrings> = {
     speed: "Vitesse",
     time: "Heure",
     footer:
-      "Horaires : Île-de-France Mobilités · Fond de carte © OpenStreetMap © CARTO",
+      "Horaires : Île-de-France Mobilités · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
     sheetToggle: "Déplier ou replier le panneau",
     dayAria: "Type de jour",
     days: { weekday: "Semaine", saturday: "Samedi", sunday: "Dimanche" },
@@ -234,7 +234,7 @@ export const HORIZON: Record<Lang, HorizonStrings> = {
     beyond: "beyond 75 min",
     clickHint: "Click a station to change the origin",
     story: (from) => `✦ The same 75 minutes, from ${from}`,
-    footer: "Timetables: Île-de-France Mobilités · Basemap © OpenStreetMap © CARTO",
+    footer: "Timetables: Île-de-France Mobilités · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Horizon - jusqu'où pouvez-vous aller ?",
@@ -250,7 +250,7 @@ export const HORIZON: Record<Lang, HorizonStrings> = {
     clickHint: "Cliquez une station pour changer de départ",
     story: (from) => `✦ Les mêmes 75 minutes, depuis ${from}`,
     footer:
-      "Horaires : Île-de-France Mobilités · Fond de carte © OpenStreetMap © CARTO",
+      "Horaires : Île-de-France Mobilités · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -305,7 +305,7 @@ export const VERTIGE: Record<Lang, VertigeStrings> = {
       Religieux: "religious",
       Agricole: "agricultural",
     },
-    footer: "Buildings: IGN BD TOPO · Basemap © OpenStreetMap © CARTO",
+    footer: "Buildings: IGN BD TOPO · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Vertige - quelle hauteur fait Paris ?",
@@ -335,7 +335,7 @@ export const VERTIGE: Record<Lang, VertigeStrings> = {
       Religieux: "religieux",
       Agricole: "agricole",
     },
-    footer: "Bâtiments : IGN BD TOPO · Fond de carte © OpenStreetMap © CARTO",
+    footer: "Bâtiments : IGN BD TOPO · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -388,7 +388,7 @@ export const STRATES: Record<Lang, StratesStrings> = {
     periodSince: (year) => `since ${year}`,
     period: (from, to) => `${from}-${to}`,
     undated: "construction date unknown",
-    footer: "Footprints and dating: Apur (ODbL) · Basemap © OpenStreetMap © CARTO",
+    footer: "Footprints and dating: Apur (ODbL) · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Strates - quel âge a Paris ?",
@@ -413,7 +413,7 @@ export const STRATES: Record<Lang, StratesStrings> = {
     periodSince: (year) => `depuis ${year}`,
     period: (from, to) => `${from}-${to}`,
     undated: "date de construction inconnue",
-    footer: "Emprises et datation : Apur (ODbL) · Fond de carte © OpenStreetMap © CARTO",
+    footer: "Emprises et datation : Apur (ODbL) · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -479,7 +479,7 @@ export const MIRAGE: Record<Lang, MirageStrings> = {
       `never reviewed: ${pct}% of listings, shown at the snapshot date only`,
     storyHalf: (month) => `✦ ${month}: half of today's listings are not there yet`,
     storyBack: (month) => `✦ Back to ${month}, the full tide`,
-    footer: "Listings: Inside Airbnb (CC BY 4.0) · Basemap © OpenStreetMap © CARTO",
+    footer: "Listings: Inside Airbnb (CC BY 4.0) · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Mirage - les meublés touristiques",
@@ -521,7 +521,7 @@ export const MIRAGE: Record<Lang, MirageStrings> = {
     storyHalf: (month) => `✦ ${month} : la moitié du parc n'est pas encore là`,
     storyBack: (month) => `✦ Retour à ${month}, la marée complète`,
     footer:
-      "Annonces : Inside Airbnb (CC BY 4.0) · Fond de carte © OpenStreetMap © CARTO",
+      "Annonces : Inside Airbnb (CC BY 4.0) · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -585,7 +585,7 @@ export const LOGIS: Record<Lang, LogisStrings> = {
     missingNote: (pct) => `not mapped: ${pct}% of the stock, without coordinates`,
     storyBelt: "✦ 1935: the pink belt closes around Paris",
     storyBack: "✦ Back to today, the whole stock",
-    footer: "Dwellings: SDES, RPLS 2025 (licence ouverte) · Basemap © OpenStreetMap © CARTO",
+    footer: "Dwellings: SDES, RPLS 2025 (licence ouverte) · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Logis - où est le logement social",
@@ -623,7 +623,7 @@ export const LOGIS: Record<Lang, LogisStrings> = {
     missingNote: (pct) => `non cartographiés : ${pct} % du parc, sans coordonnées`,
     storyBelt: "✦ 1935 : la ceinture rose se referme sur Paris",
     storyBack: "✦ Retour à aujourd'hui, tout le parc",
-    footer: "Logements : SDES, RPLS 2025 (licence ouverte) · Fond de carte © OpenStreetMap © CARTO",
+    footer: "Logements : SDES, RPLS 2025 (licence ouverte) · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -695,7 +695,7 @@ export const CANICULE: Record<Lang, CaniculeStrings> = {
       G: "water",
     },
     footer:
-      "Heat blocks: Institut Paris Region (ICU/LCZ) · Basemap © OpenStreetMap © CARTO",
+      "Heat blocks: Institut Paris Region (ICU/LCZ) · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Canicule - l'îlot de chaleur",
@@ -740,7 +740,7 @@ export const CANICULE: Record<Lang, CaniculeStrings> = {
       G: "eau",
     },
     footer:
-      "Îlots de chaleur : Institut Paris Region (ICU/LCZ) · Fond de carte © OpenStreetMap © CARTO",
+      "Îlots de chaleur : Institut Paris Region (ICU/LCZ) · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -775,7 +775,7 @@ export const CRUE: Record<Lang, CrueStrings> = {
     story2016: "✦ June 2016, 6.10 m, the quays go under",
     live: (level) => `✦ The Seine right now: ${level} m`,
     footer:
-      "Terrain: IGN RGE ALTI · Levels: Vigicrues / Hub'Eau · Basemap © OpenStreetMap © CARTO",
+      "Terrain: IGN RGE ALTI · Levels: Vigicrues / Hub'Eau · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Crue - la Seine qui monte",
@@ -792,7 +792,7 @@ export const CRUE: Record<Lang, CrueStrings> = {
     story2016: "✦ Juin 2016, 6,10 m, les quais sous l'eau",
     live: (level) => `✦ La Seine en ce moment : ${level} m`,
     footer:
-      "Terrain : IGN RGE ALTI · Niveaux : Vigicrues / Hub'Eau · Fond de carte © OpenStreetMap © CARTO",
+      "Terrain : IGN RGE ALTI · Niveaux : Vigicrues / Hub'Eau · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -820,7 +820,7 @@ export const RELIEF: Record<Lang, ReliefStrings> = {
     legend:
       "Every rail station rises from its real place on the map as a golden spike, its height the validations per hour at the current time: a calm sea of dots at 3am, ranges climbing along the RER lines at 8:30, La Défense and Saint-Lazare towering over the west at 6pm. Hover a spike to name it; the brightest spikes are the network's summits.",
     story: "✦ 6pm at La Défense, the evening tide",
-    footer: "Validations: Île-de-France Mobilités open data · Basemap © OpenStreetMap © CARTO",
+    footer: "Validations: Île-de-France Mobilités open data · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Relief - le paysage de l'affluence",
@@ -834,7 +834,7 @@ export const RELIEF: Record<Lang, ReliefStrings> = {
       "Chaque gare s'élève à sa vraie place sur la carte comme un pic doré, sa hauteur donnée par les validations par heure à l'instant affiché : mer de points calme à 3h, chaînes qui grimpent le long des RER à 8h30, La Défense et Saint-Lazare en tours au-dessus de l'ouest à 18h. Survolez un pic pour le nommer ; les plus brillants sont les sommets du réseau.",
     story: "✦ 18h à La Défense, la marée du soir",
     footer:
-      "Validations : données ouvertes Île-de-France Mobilités · Fond de carte © OpenStreetMap © CARTO",
+      "Validations : données ouvertes Île-de-France Mobilités · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };
 
@@ -867,7 +867,7 @@ export const AIR: Record<Lang, AirStrings> = {
     noData: "no data at this hour",
     hourly: "hourly values",
     mean: (window) => `${window} mean`,
-    footer: "Measurements: Airparif open data · Basemap © OpenStreetMap © CARTO",
+    footer: "Measurements: Airparif open data · Basemap OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
   fr: {
     title: "Respire - une année d'air parisien, heure par heure",
@@ -882,6 +882,6 @@ export const AIR: Record<Lang, AirStrings> = {
     noData: "pas de donnée à cette heure",
     hourly: "valeurs horaires",
     mean: (window) => `moyenne ${window}`,
-    footer: "Mesures : données ouvertes Airparif · Fond de carte © OpenStreetMap © CARTO",
+    footer: "Mesures : données ouvertes Airparif · Fond de carte OpenFreeMap © OpenMapTiles © OpenStreetMap",
   },
 };

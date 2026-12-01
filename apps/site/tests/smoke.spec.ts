@@ -1,26 +1,20 @@
 import { test, expect, type Page } from "@playwright/test";
+import { mockBasemap } from "./basemap";
 
 /**
- * Smoke tests for the flux animated map. CARTO basemap tiles are mocked
+ * Smoke tests for the flux animated map. The basemap style is mocked
  * (hermetic); the flow data comes from our own public/ directory. Tests pin
  * the page to the smallest mode (tram), paused at a fixed time, and assert
  * on DOM/app state - CI runners rasterize WebGL in software, so painted
  * pixels are deliberately never asserted.
  */
 
-const TILE_PNG = Buffer.from(
-  "iVBORw0KGgoAAAABAAAAAQCAYAAAAf8/9hAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-  "base64",
-);
-
 const FLUX_URL = "/flux?modes=tram&paused=1&t=30600";
 
 async function setup(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await page.route("**/*.basemaps.cartocdn.com/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: TILE_PNG }),
-  );
+  await mockBasemap(page);
   return errors;
 }
 

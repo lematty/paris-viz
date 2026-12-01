@@ -3,9 +3,17 @@
 import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
+import { setWorkerUrl } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import type { NoctilienData, Stop } from "@/lib/noctilien/types";
 import { STRINGS, type Lang, type Strings } from "@/lib/noctilien/i18n";
 import type { MapView } from "@/lib/noctilien/urlState";
+import {
+  BASEMAP_STYLE,
+  MAPLIBRE_WORKER_URL,
+  blankMissingImages,
+} from "@/lib/basemap";
 import type { LayerToggles, NightType, SearchResult } from "./App";
 
 interface Props {
@@ -243,6 +251,7 @@ export default function NoctilienMap({
     const map = L.map(containerRef.current!, {
       center: initialView ? [initialView.lat, initialView.lon] : [48.859, 2.347],
       zoom: initialView?.zoom ?? 12,
+      maxZoom: 19,
       zoomControl: false,
     });
     L.control.zoom({ position: "bottomright" }).addTo(map);
@@ -252,15 +261,15 @@ export default function NoctilienMap({
     });
     // Heat sits above tiles (200) but below vector overlays (400).
     map.createPane("heat").style.zIndex = "350";
-    L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-      {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> · Schedules <a href="https://prim.iledefrance-mobilites.fr/">Île-de-France Mobilités</a>',
-        subdomains: "abcd",
-        maxZoom: 19,
+    setWorkerUrl(MAPLIBRE_WORKER_URL);
+    const basemap = maplibreGL({
+      style: BASEMAP_STYLE,
+      attributionControl: {
+        customAttribution:
+          '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Schedules <a href="https://prim.iledefrance-mobilites.fr/">Île-de-France Mobilités</a>',
       },
-    ).addTo(map);
+    }).addTo(map);
+    blankMissingImages(basemap.getMaplibreMap());
 
     // One shared canvas renderer: routes + both stop sets on a single
     // <canvas> instead of hundreds of SVG nodes.

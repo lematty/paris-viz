@@ -714,6 +714,31 @@ a {
   color: var(--text-dim);
 }
 
+/* ---------- basemap attribution ---------- */
+
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.leaflet-container .leaflet-control-container .leaflet-control-attribution {
+  background: rgba(13, 17, 23, 0.75);
+  color: var(--text-dim);
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib a,
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--text-dim);
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+@media (max-width: 640px) {
+  .maplibregl-ctrl-bottom-right,
+  .leaflet-bottom.leaflet-right {
+    top: 0;
+    bottom: auto;
+  }
+}
+
 /* ---------- leaflet overrides & popups ---------- */
 
 .night-popup .leaflet-popup-content-wrapper,

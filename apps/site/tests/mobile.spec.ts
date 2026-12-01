@@ -1,12 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
+import { mockBasemap } from "./basemap";
 
 /** Mobile: panels are bottom sheets, collapsed by default; noctilien has a
  * geolocate button. Same mocks as the desktop suites. */
-
-const TILE_PNG = Buffer.from(
-  "iVBORw0KGgoAAAABAAAAAQCAYAAAAf8/9hAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-  "base64",
-);
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -17,9 +13,7 @@ test.use({
 async function setup(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await page.route("**/*.basemaps.cartocdn.com/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: TILE_PNG }),
-  );
+  await mockBasemap(page);
   return errors;
 }
 
