@@ -15,7 +15,7 @@ import {
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { FLUX, STRATES } from "@/lib/siteStrings";
 import { currentSearchParams, hexToRgb } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -243,7 +243,6 @@ export default function StratesMap() {
   }, []);
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const appliedRef = useRef({
     quantizedYear: -1,
     mode: "before" as TimeMode,
@@ -257,9 +256,8 @@ export default function StratesMap() {
     if (sliderRef.current && document.activeElement !== sliderRef.current)
       sliderRef.current.value = String(Math.round(displayTime * 4) / 4);
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
     const data = dataRef.current;
-    if (!deck || !basemap || !data) return;
+    if (!deck || !data) return;
     // quantize the year so paused frames and sub-frame ticks skip redraws
     const quantizedYear = Math.round(year * 4) / 4;
     const mode = modeRef.current;
@@ -278,7 +276,6 @@ export default function StratesMap() {
     const band = data.band;
     deck.setProps({
       layers: [
-        basemap,
         new SolidPolygonLayer<Building, DataFilterExtensionProps<Building>>({
           id: "strates-buildings",
           data: data.buildings,
@@ -352,7 +349,6 @@ export default function StratesMap() {
   const goingBack = clock.speed < 0;
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -409,7 +405,6 @@ export default function StratesMap() {
             );
             return { text: parts.join(" · "), style: DECK_TOOLTIP_STYLE };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__strates = {

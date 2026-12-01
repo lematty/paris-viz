@@ -7,7 +7,7 @@ import { ScatterplotLayer } from "@deck.gl/layers";
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { FLUX } from "@/lib/siteStrings";
 import { currentSearchParams, fmtClock, hexToRgb } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -290,7 +290,6 @@ export default function FlowMap() {
   ensureBusChunksRef.current = ensureBusChunks;
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const appliedRef = useRef({ t: -1, signature: "" });
 
   const onFrame = (t: number) => {
@@ -300,8 +299,7 @@ export default function FlowMap() {
       sliderRef.current.value = String(Math.round(t));
     if (busEnabledRef.current) ensureBusChunksRef.current(t);
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
-    if (!deck || !basemap) return;
+    if (!deck) return;
     // while paused (and nothing toggled/loaded), skip the redraw entirely
     const signature =
       MODES.map(({ key }) =>
@@ -315,7 +313,6 @@ export default function FlowMap() {
       ({ key }) => enabledRef.current[key] && loadedRef.current[key],
     );
     const layers = [
-      basemap,
       // buses: one stable layer per loaded hourly chunk, hidden while a
       // rail line is soloed
       ...(busEnabledRef.current && !soloRef.current
@@ -386,7 +383,6 @@ export default function FlowMap() {
   const { timeRef } = clock;
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -399,7 +395,6 @@ export default function FlowMap() {
             maxZoom: 17,
           },
           controller: true,
-          layers: [basemapRef.current],
           pickingRadius: 6,
           getTooltip: ({ object, layer }) => {
             if (!object || !layer) return null;

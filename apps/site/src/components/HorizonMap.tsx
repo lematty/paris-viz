@@ -6,7 +6,7 @@ import { BitmapLayer, ScatterplotLayer } from "@deck.gl/layers";
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { FLUX, HORIZON } from "@/lib/siteStrings";
 import { currentSearchParams } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -192,7 +192,6 @@ export default function HorizonMap() {
   matrixRef.current = matrix;
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const appliedRef = useRef({
     quantizedTime: -1,
     field: null as Float32Array | null,
@@ -210,12 +209,11 @@ export default function HorizonMap() {
     if (sliderRef.current && document.activeElement !== sliderRef.current)
       sliderRef.current.value = String(Math.min(MAX_T, Math.round(t * 4) / 4));
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
     const field = fieldRef.current;
     const grid = gridRef.current;
     const meta = metaRef.current;
     const matrix = matrixRef.current;
-    if (!deck || !basemap || !field || !grid || !meta || !matrix) return;
+    if (!deck || !field || !grid || !meta || !matrix) return;
     // quantize the budget so paused frames and sub-frame ticks skip redraws
     const quantizedTime = Math.round(displayTime * 4) / 4;
     if (
@@ -258,7 +256,6 @@ export default function HorizonMap() {
     const row = originRef.current * stationCount;
     deck.setProps({
       layers: [
-        basemap,
         new BitmapLayer({
           id: "horizon-field",
           image: img,
@@ -316,7 +313,6 @@ export default function HorizonMap() {
   const { timeRef } = clock;
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -353,7 +349,6 @@ export default function HorizonMap() {
               style: DECK_TOOLTIP_STYLE,
             };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__horizon = {

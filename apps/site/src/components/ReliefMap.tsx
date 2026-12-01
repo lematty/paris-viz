@@ -11,7 +11,7 @@ import { ColumnLayer, ScatterplotLayer } from "@deck.gl/layers";
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { FLUX, RELIEF } from "@/lib/siteStrings";
 import { currentSearchParams, fmtClock, hexToRgb } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -130,14 +130,12 @@ export default function ReliefMap() {
   }, []);
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const appliedRef = useRef({ quantized: -1, day: "w" as DayType, meta: null as ReliefMeta | null });
 
   const draw = (t: number) => {
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
     const meta = metaRef.current;
-    if (!deck || !basemap || !meta) return;
+    if (!deck || !meta) return;
     const hourFloat = t / 3600;
     hourRef.current = hourFloat;
     // quantize so paused frames and sub-frame ticks skip redraws
@@ -157,7 +155,6 @@ export default function ReliefMap() {
     };
     deck.setProps({
       layers: [
-        basemap,
         // every station keeps a faint footprint, so the quiet network stays
         // visible on the map at 3am
         new ScatterplotLayer<ReliefStation>({
@@ -252,7 +249,6 @@ export default function ReliefMap() {
   const { timeRef } = clock;
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -293,7 +289,6 @@ export default function ReliefMap() {
               style: DECK_TOOLTIP_STYLE,
             };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__relief = {

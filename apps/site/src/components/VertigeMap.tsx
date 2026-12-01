@@ -16,7 +16,7 @@ import {
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { FLUX, VERTIGE } from "@/lib/siteStrings";
 import { currentSearchParams, hexToRgb } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -196,7 +196,6 @@ export default function VertigeMap() {
   }, []);
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const appliedRef = useRef({
     quantizedCeiling: -1,
     mode: "below" as CeilMode,
@@ -210,9 +209,8 @@ export default function VertigeMap() {
     if (sliderRef.current && document.activeElement !== sliderRef.current)
       sliderRef.current.value = String(Math.round(displayTime * 4) / 4);
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
     const data = dataRef.current;
-    if (!deck || !basemap || !data) return;
+    if (!deck || !data) return;
     // quantize the ceiling so paused frames and sub-frame ticks skip redraws
     const quantizedCeiling = Math.round(ceil * 4) / 4;
     const mode = modeRef.current;
@@ -229,7 +227,6 @@ export default function VertigeMap() {
     const heights = data.heightDm;
     deck.setProps({
       layers: [
-        basemap,
         new SolidPolygonLayer<Building, DataFilterExtensionProps<Building>>({
           id: "vertige-buildings",
           data: data.buildings,
@@ -284,7 +281,6 @@ export default function VertigeMap() {
   const goingDown = clock.speed < 0;
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -337,7 +333,6 @@ export default function VertigeMap() {
             if (year > 1000 && year < 2100) parts.push(strings.built(year));
             return { text: parts.join(" · "), style: DECK_TOOLTIP_STYLE };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__vertige = {

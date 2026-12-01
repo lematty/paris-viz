@@ -6,7 +6,7 @@ import { BitmapLayer, ScatterplotLayer } from "@deck.gl/layers";
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { AIR, FLUX } from "@/lib/siteStrings";
 import { currentSearchParams } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -245,7 +245,6 @@ export default function AirMap() {
   }, [series, meta]);
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const veilCtxRef = useRef<CanvasRenderingContext2D | null>(null);
   const appliedRef = useRef({ t: -1, signature: "" });
 
@@ -317,9 +316,8 @@ export default function AirMap() {
       playheadRef.current.setAttribute("x2", String(x));
     }
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
     const veilContext = veilCtxRef.current;
-    if (!deck || !basemap || !veilContext) return;
+    if (!deck || !veilContext) return;
     const windowHours = windowHoursRef.current;
     const signature = `${pollRef.current}|${yearRef.current}|${windowHours}|${currentSeries ? 1 : 0}`;
     if (
@@ -380,7 +378,6 @@ export default function AirMap() {
 
     deck.setProps({
       layers: [
-        basemap,
         new BitmapLayer({
           id: "air-veil",
           image: img, // fresh ImageData each frame → texture updates
@@ -437,7 +434,6 @@ export default function AirMap() {
     veil.width = GRID_W;
     veil.height = GRID_H;
     veilCtxRef.current = veil.getContext("2d");
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -473,7 +469,6 @@ export default function AirMap() {
               style: DECK_TOOLTIP_STYLE,
             };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__air = {

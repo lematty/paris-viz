@@ -149,4 +149,4 @@ GPU, so painted WebGL pixels are never asserted.
 - [IGN BD TOPO](https://geoservices.ign.fr/bdtopo) - building footprints and measured heights, via the Géoplateforme WFS
 - [opendata.paris.fr](https://opendata.paris.fr) - arrondissement boundaries (the vertige city-limit clip)
 - [Base Adresse Nationale](https://adresse.data.gouv.fr) - geocoding for the noctilien address search
-- Basemap: CARTO dark tiles © OpenStreetMap contributors
+- [OpenFreeMap](https://openfreemap.org) - the dark vector basemap, drawn with MapLibre (© OpenMapTiles © OpenStreetMap contributors)

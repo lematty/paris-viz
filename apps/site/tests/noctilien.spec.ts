@@ -1,14 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
+import { mockBasemap } from "./basemap";
 
 /**
- * Smoke tests for the /noctilien frequency map, migrated from the standalone
- * repo. External services (CARTO tiles, BAN geocoder) are mocked.
+ * Smoke tests for the /noctilien frequency map. External services (basemap
+ * style, BAN geocoder) are mocked.
  */
-
-const TILE_PNG = Buffer.from(
-  "iVBORw0KGgoAAAABAAAAAQCAYAAAAf8/9hAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-  "base64",
-);
 
 const GEO_FIXTURE = {
   type: "FeatureCollection",
@@ -27,9 +23,7 @@ async function setup(page: Page): Promise<string[]> {
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(`console: ${m.text()}`);
   });
-  await page.route("**/*.basemaps.cartocdn.com/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: TILE_PNG }),
-  );
+  await mockBasemap(page);
   await page.route("**/api-adresse.data.gouv.fr/**", (route) =>
     route.fulfill({ json: GEO_FIXTURE }),
   );

@@ -10,7 +10,7 @@ import {
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { FLUX, LOGIS } from "@/lib/siteStrings";
 import { currentSearchParams, hexToRgb } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -238,7 +238,6 @@ export default function LogisMap() {
   }, []);
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const appliedRef = useRef({
     quantizedYear: -1,
     finan: "tous" as FinanFilter,
@@ -252,9 +251,8 @@ export default function LogisMap() {
     if (sliderRef.current && document.activeElement !== sliderRef.current)
       sliderRef.current.value = String(Math.round(displayTime * 4) / 4);
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
     const data = dataRef.current;
-    if (!deck || !basemap || !data) return;
+    if (!deck || !data) return;
     // quantize the year so paused frames and sub-frame ticks skip redraws;
     // the geometry uploads exactly once, the sweep is a GPU uniform
     const quantizedYear = Math.round(year * 4) / 4;
@@ -274,7 +272,6 @@ export default function LogisMap() {
     const sweptSoft: [number, number] = [-1, Math.max(-1, quantizedYear - 4)];
     deck.setProps({
       layers: [
-        basemap,
         new ScatterplotLayer<null, DataFilterExtensionProps<null>>({
           id: "logis-groups",
           data: {
@@ -311,7 +308,6 @@ export default function LogisMap() {
   const { timeRef } = clock;
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -366,7 +362,6 @@ export default function LogisMap() {
               style: DECK_TOOLTIP_STYLE,
             };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__logis = {

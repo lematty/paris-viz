@@ -1,5 +1,9 @@
+import type { Deck } from "@deck.gl/core";
+import { attachBasemap } from "./basemap";
+
 /**
- * Create a Deck one animation frame after mount, finalize it on unmount.
+ * Create a Deck over the shared basemap one animation frame after mount,
+ * finalize both on unmount.
  *
  * The deferred creation dodges React StrictMode's dev double-mount: Deck
  * appends its canvas to the parent asynchronously (after GPU device init),
@@ -9,17 +13,20 @@
  *
  * Returns the effect cleanup. `destroy` runs before finalize (clear refs).
  */
-export function mountDeck<D extends { finalize(): void }>(
+export function mountDeck<D extends Deck>(
   create: () => D,
   destroy?: () => void,
 ): () => void {
   let deck: D | null = null;
+  let detachBasemap: (() => void) | null = null;
   const raf = requestAnimationFrame(() => {
     deck = create();
+    detachBasemap = attachBasemap(deck);
   });
   return () => {
     cancelAnimationFrame(raf);
     destroy?.();
+    detachBasemap?.();
     deck?.finalize();
   };
 }

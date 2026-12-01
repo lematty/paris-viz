@@ -7,7 +7,7 @@ import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { CANICULE, FLUX } from "@/lib/siteStrings";
 import { currentSearchParams, hexToRgb } from "@/lib/viz";
 import LangToggle from "./LangToggle";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import VizInfo from "./viz/VizInfo";
 import VizLinks from "./viz/VizLinks";
@@ -189,20 +189,17 @@ export default function CaniculeMap() {
   }, []);
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
 
   // one flat layer; switching variable or moment only re-evaluates the fill
   // color attribute (the geometry is tessellated and uploaded exactly once)
   useEffect(() => {
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
-    if (!deck || !basemap || !data) return;
+    if (!deck || !data) return;
     const vue = `${axis}-${moment}`;
     const aleaNotes = moment === "jour" ? data.aleaJ : data.aleaN;
     const vulnNotes = moment === "jour" ? data.vulnJ : data.vulnN;
     deck.setProps({
       layers: [
-        basemap,
         new SolidPolygonLayer<Block>({
           id: "canicule-blocks",
           data: data.blocks,
@@ -231,7 +228,6 @@ export default function CaniculeMap() {
   }, [data, axis, moment]);
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -268,7 +264,6 @@ export default function CaniculeMap() {
               style: DECK_TOOLTIP_STYLE,
             };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__canicule = {

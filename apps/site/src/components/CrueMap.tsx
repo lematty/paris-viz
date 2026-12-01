@@ -11,7 +11,7 @@ import { SolidPolygonLayer } from "@deck.gl/layers";
 import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { CRUE, FLUX } from "@/lib/siteStrings";
 import { currentSearchParams } from "@/lib/viz";
-import { createBasemapLayer, DECK_TOOLTIP_STYLE } from "./viz/basemap";
+import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import { useAnimationClock } from "./viz/useAnimationClock";
 import VizLinks from "./viz/VizLinks";
@@ -277,7 +277,6 @@ export default function CrueMap() {
   }, []);
 
   const deckRef = useRef<Deck | null>(null);
-  const basemapRef = useRef<ReturnType<typeof createBasemapLayer> | null>(null);
   const appliedRef = useRef({ quantized: -1, data: null as unknown });
 
   const markLabel = (gauge: number): string | null => {
@@ -320,10 +319,9 @@ export default function CrueMap() {
     if (sliderRef.current && document.activeElement !== sliderRef.current)
       sliderRef.current.value = String(Math.round(gauge * 100) / 100);
     const deck = deckRef.current;
-    const basemap = basemapRef.current;
     const data = dataRef.current;
     const meta = metaRef.current;
-    if (!deck || !basemap || !data || !meta) return;
+    if (!deck || !data || !meta) return;
     const quantized = Math.round(gauge * 20) / 20; // redraw every 5 cm
     const applied = appliedRef.current;
     if (quantized === applied.quantized && data === applied.data) return;
@@ -344,7 +342,6 @@ export default function CrueMap() {
     const waterTop = Math.max(0.5, quantized - meta.minGauge + 0.5);
     deck.setProps({
       layers: [
-        basemap,
         new SolidPolygonLayer<[number, number][][]>({
           id: "crue-water",
           data: data.water[levelIndex],
@@ -398,7 +395,6 @@ export default function CrueMap() {
   const { timeRef } = clock;
 
   useEffect(() => {
-    basemapRef.current = createBasemapLayer();
     return mountDeck(
       () => {
         const deck = new Deck({
@@ -447,7 +443,6 @@ export default function CrueMap() {
             ];
             return { text: parts.join(" · "), style: DECK_TOOLTIP_STYLE };
           },
-          layers: [basemapRef.current],
         });
         deckRef.current = deck;
         (window as unknown as Record<string, unknown>).__crue = {
