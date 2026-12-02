@@ -41,7 +41,7 @@ const DATASET =
   "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/" +
   "ilots-de-chaleur-urbains-icu-classification-des-imu-en-zone-climatique-locale-lc";
 const SELECT =
-  "code_imu,type_lcz,aleaj_note,alean_note,vulnj_note,vulnn_note,bati,permeable,hauteur_mo";
+  "code_imu,lcz1,aleaj_note,alean_note,vulnj_note,vulnn_note,bati,permeable,hauteurmoy";
 const DEPARTEMENTS = ["75", "92", "93", "94"];
 
 // frame covering the petite couronne with margin; the commune clip below
@@ -59,14 +59,14 @@ interface Feature {
   geometry: { type: string; coordinates: number[][][] | number[][][][] } | null;
   properties: {
     code_imu: number;
-    type_lcz: string | null;
+    lcz1: string | null;
     aleaj_note: number | null;
     alean_note: number | null;
     vulnj_note: number | null;
     vulnn_note: number | null;
     bati: number | null;
     permeable: number | null;
-    hauteur_mo: number | null;
+    hauteurmoy: number | null;
   };
 }
 
@@ -257,10 +257,10 @@ async function main() {
         }
         vulnJ.push(Math.max(0, Math.min(255, props.vulnj_note ?? 0)));
         vulnN.push(Math.max(0, Math.min(255, props.vulnn_note ?? 0)));
-        lcz.push(lczOf(props.type_lcz || "?"));
+        lcz.push(lczOf(props.lcz1 || "?"));
         bati.push(Math.max(0, Math.min(100, Math.round(props.bati ?? 0))));
         permeable.push(Math.max(0, Math.min(100, Math.round(props.permeable ?? 0))));
-        hauteur.push(Math.max(0, Math.min(255, Math.round(props.hauteur_mo ?? 0))));
+        hauteur.push(Math.max(0, Math.min(255, Math.round(props.hauteurmoy ?? 0))));
         ringCounts.push(keptRings.length);
         for (const ring of keptRings) {
           ringVertexCounts.push(ring.length);
