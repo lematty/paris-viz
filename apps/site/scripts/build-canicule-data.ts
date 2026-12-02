@@ -25,6 +25,7 @@
  *     Uint16[R] vertices per ring
  *     Uint16[2V] vertex coords quantized to the bbox (x then y)
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +43,7 @@ const DATASET =
   "ilots-de-chaleur-urbains-icu-classification-des-imu-en-zone-climatique-locale-lc";
 const SELECT =
   "code_imu,lcz1,aleaj_note,alean_note,vulnj_note,vulnn_note,bati,permeable,hauteurmoy";
+const QUERY_ID = createHash("sha1").update(SELECT).digest("hex").slice(0, 8);
 const DEPARTEMENTS = ["75", "92", "93", "94"];
 
 // frame covering the petite couronne with margin; the commune clip below
@@ -145,7 +147,7 @@ async function main() {
   const tiles: Feature[][] = [];
   for (let tileY = 0; tileY < TILES_Y; tileY++) {
     for (let tileX = 0; tileX < TILES_X; tileX++) {
-      const text = await fetchCached(tileUrl(tileX, tileY), `tile-${tileX}-${tileY}.json`);
+      const text = await fetchCached(tileUrl(tileX, tileY), `tile-${QUERY_ID}-${tileX}-${tileY}.json`);
       const features = (JSON.parse(text) as { features: Feature[] }).features;
       tiles.push(features);
       console.log(`  tile ${tileX},${tileY}: ${features.length} blocks`);
