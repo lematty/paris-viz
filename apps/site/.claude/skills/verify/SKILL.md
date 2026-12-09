@@ -42,7 +42,7 @@ leftover becomes the next session's poisoned server.
 
 ```js
 const browser = await chromium.launch({
-  executablePath: "/run/current-system/sw/bin/google-chrome-stable",
+  executablePath: "/run/current-system/sw/bin/brave",
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 ```

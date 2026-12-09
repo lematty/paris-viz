@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
 // On systems where Playwright's bundled Chromium can't run (e.g. NixOS),
-// fall back to an installed Chrome. CI uses the bundled browser.
-const systemChrome = [
-  "/run/current-system/sw/bin/google-chrome-stable",
-  "/usr/bin/google-chrome-stable",
+// fall back to an installed Brave. CI uses the bundled browser.
+const systemBrowser = [
+  "/run/current-system/sw/bin/brave",
+  "/usr/bin/brave-browser",
 ].find(existsSync);
 
 export default defineConfig({
@@ -19,8 +19,8 @@ export default defineConfig({
       // CI runners have no GPU; SwiftShader gives deck.gl a software WebGL
       // context. Tests only assert on DOM state, never on painted pixels.
       args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
-      ...(!process.env.CI && systemChrome
-        ? { executablePath: systemChrome }
+      ...(!process.env.CI && systemBrowser
+        ? { executablePath: systemBrowser }
         : {}),
     },
   },
