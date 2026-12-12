@@ -34,7 +34,7 @@ test("renders the map with heatmap, stops and English-default UI", async ({ page
   const errors = await setup(page);
   await page.goto("/noctilien");
   await expect(page.locator("h1")).toContainText("Noctilien");
-  await expect(page.locator(".panel-sub")).toHaveText(
+  await expect(page.locator(".viz-tagline")).toHaveText(
     "night-bus frequency",
   );
   await expect(page.locator(".leaflet-container")).toBeVisible();
@@ -105,8 +105,8 @@ test("language toggle switches to French and persists", async ({ page }) => {
   const errors = await setup(page);
   await page.goto("/noctilien");
   await page.getByRole("radio", { name: "FR", exact: true }).click();
-  await expect(page.locator(".panel-sub")).toHaveText("fréquence des bus de nuit");
+  await expect(page.locator(".viz-tagline")).toHaveText("fréquence des bus de nuit");
   await page.reload();
-  await expect(page.locator(".panel-sub")).toHaveText("fréquence des bus de nuit");
+  await expect(page.locator(".viz-tagline")).toHaveText("fréquence des bus de nuit");
   expect(errors).toEqual([]);
 });

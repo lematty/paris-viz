@@ -2,7 +2,8 @@
  * Single source of truth for the landing-page sections and the cross-links
  * under each visualization panel (VizLinks). Titles and descriptions stay
  * in siteStrings; labels here are the route names, identical in both
- * languages. Thumbnails live at /thumbs/<key>.png. */
+ * languages. Thumbnails live at /thumbs/<key>.webp (800x500) and
+ * /thumbs/<key>@2x.webp (1600x1000). */
 
 export const THEMES = [
   {
@@ -42,3 +43,12 @@ export const THEMES = [
 
 export type ThemeKey = (typeof THEMES)[number]["key"];
 export type VizKey = (typeof THEMES)[number]["vizzes"][number]["key"];
+
+/** Every visualization in display order with its theme and the two-digit
+ * number the landing index and the about page show for it. */
+export const MAPS = THEMES.flatMap((theme) =>
+  theme.vizzes.map((viz) => ({ ...viz, theme })),
+).map((viz, i) => ({ ...viz, number: String(i + 1).padStart(2, "0") }));
+
+export const thumbSrcSet = (key: VizKey) =>
+  `/thumbs/${key}.webp 800w, /thumbs/${key}@2x.webp 1600w`;

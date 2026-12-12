@@ -74,9 +74,9 @@ export function attachBasemap(deck: Deck): () => void {
 }
 
 export const DECK_TOOLTIP_STYLE = {
-  background: "#101828",
-  color: "#e6e8ee",
+  background: "#111111",
+  color: "#f4f4f4",
   fontSize: "12px",
-  borderRadius: "6px",
+  borderRadius: "0",
   padding: "4px 8px",
 };
