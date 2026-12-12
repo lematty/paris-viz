@@ -4,6 +4,7 @@ import { useState, type ReactNode, type RefObject } from "react";
 import type { Lang } from "@/lib/lang";
 import type { VizKey } from "@/lib/vizCatalog";
 import LangToggle from "../LangToggle";
+import { HomeLink, PanelTitle, PlayPauseIcon, SheetChevron } from "./PanelParts";
 import VizInfo from "./VizInfo";
 
 export interface VizPanelLabels {
@@ -80,9 +81,7 @@ export default function VizPanel({
   return (
     <div className={`flow-panel${sheetOpen ? "" : " collapsed"}`}>
       <div className="flow-topbar">
-        <a className="home-link" href="/">
-          ← Paris Viz
-        </a>
+        <HomeLink />
         <LangToggle lang={lang} onChange={onLang} />
         {infoViz && <VizInfo viz={infoViz} lang={lang} />}
         <button
@@ -91,13 +90,15 @@ export default function VizPanel({
           aria-expanded={sheetOpen}
           onClick={() => setSheetOpen((open) => !open)}
         >
-          {sheetOpen ? "⌄" : "⌃"}
+          <SheetChevron open={sheetOpen} />
         </button>
       </div>
-      <h1 className="sheet-hide">{title}</h1>
-      <p className="sub sheet-hide">{subtitle}</p>
-      <div className="flow-clock" ref={clockRef}>
-        {clockInitial}
+      <div className="viz-heading">
+        <PanelTitle viz={infoViz} title={title} lang={lang} />
+        <p className="sub sheet-hide">{subtitle}</p>
+        <div className="flow-clock" ref={clockRef}>
+          {clockInitial}
+        </div>
       </div>
       {clockNote}
       <div className="flow-controls">
@@ -105,7 +106,7 @@ export default function VizPanel({
           onClick={onTogglePlay}
           aria-label={playing ? labels.pause : labels.play}
         >
-          {playing ? "⏸" : "▶"}
+          <PlayPauseIcon playing={playing} />
         </button>
         <select
           value={speed}

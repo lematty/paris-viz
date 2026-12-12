@@ -17,6 +17,15 @@ export const SITE: Record<
     aboutTeaser: string;
     aboutMore: string;
     aboutLink: string;
+    countMaps: string;
+    countThemes: string;
+    numberAbbr: string;
+    previewLabel: string;
+    allMaps: string;
+    sourceCode: string;
+    notFoundTitle: string;
+    notFoundBody: string;
+    notFoundBack: string;
   }
 > = {
   en: {
@@ -82,6 +91,16 @@ export const SITE: Record<
       "Every map on this site is built from open data and precomputed into a static file: no backend, no cookies, and each page shows the exact period its data covers.",
     aboutMore: "Sources and methods, map by map →",
     aboutLink: "About",
+    countMaps: "maps",
+    countThemes: "themes",
+    numberAbbr: "No.",
+    previewLabel: "Preview",
+    allMaps: "All maps",
+    sourceCode: "Open source on GitHub →",
+    notFoundTitle: "Page not found",
+    notFoundBody:
+      "This page does not exist, or its address has changed. Every map is still here:",
+    notFoundBack: "Back to the maps →",
   },
   fr: {
     tagline:
@@ -147,8 +166,25 @@ export const SITE: Record<
       "Chaque carte de ce site est construite à partir de données ouvertes et précalculée en fichier statique : pas de backend, pas de cookies, et chaque page affiche la période exacte couverte par ses données.",
     aboutMore: "Sources et méthodes, carte par carte →",
     aboutLink: "À propos",
+    countMaps: "cartes",
+    countThemes: "thèmes",
+    numberAbbr: "N°",
+    previewLabel: "Aperçu",
+    allMaps: "Toutes les cartes",
+    sourceCode: "Code source sur GitHub →",
+    notFoundTitle: "Page introuvable",
+    notFoundBody:
+      "Cette page n'existe pas, ou son adresse a changé. Toutes les cartes sont toujours là :",
+    notFoundBack: "Retour aux cartes →",
   },
 };
+
+/** The part of a card title after its " - ": "Flux - the transit network
+ * in motion" gives "the transit network in motion". */
+export function cardSubtitle(title: string): string {
+  const cut = title.indexOf(" - ");
+  return cut === -1 ? title : title.slice(cut + 3);
+}
 
 export interface FluxStrings {
   title: string;

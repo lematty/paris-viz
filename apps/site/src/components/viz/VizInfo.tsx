@@ -71,7 +71,7 @@ export default function VizInfo({ viz, lang }: { viz: VizKey; lang: Lang }) {
                 ))}
               </ul>
               <p className="info-more">
-                <a href="/about">{labels.more}</a>
+                <a href={`/about#${viz}`}>{labels.more}</a>
               </p>
             </div>
           </div>,

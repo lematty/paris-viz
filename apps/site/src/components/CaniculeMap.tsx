@@ -7,6 +7,7 @@ import { loadLang, saveLang, type Lang } from "@/lib/lang";
 import { CANICULE, FLUX } from "@/lib/siteStrings";
 import { currentSearchParams, hexToRgb } from "@/lib/viz";
 import LangToggle from "./LangToggle";
+import { HomeLink, PanelTitle, SheetChevron } from "./viz/PanelParts";
 import { DECK_TOOLTIP_STYLE } from "./viz/basemap";
 import { mountDeck } from "./viz/deckMount";
 import VizInfo from "./viz/VizInfo";
@@ -312,9 +313,7 @@ export default function CaniculeMap() {
       <div ref={containerRef} className="flow-canvas" />
       <div className={`flow-panel${sheetOpen ? "" : " collapsed"}`}>
         <div className="flow-topbar">
-          <a className="home-link" href="/">
-            ← Paris Viz
-          </a>
+          <HomeLink />
           <LangToggle
             lang={lang}
             onChange={(nextLang) => {
@@ -329,11 +328,13 @@ export default function CaniculeMap() {
             aria-expanded={sheetOpen}
             onClick={() => setSheetOpen((open) => !open)}
           >
-            {sheetOpen ? "⌄" : "⌃"}
+            <SheetChevron open={sheetOpen} />
           </button>
         </div>
-        <h1 className="sheet-hide">{strings.title}</h1>
-        <p className="sub sheet-hide">{subtitle}</p>
+        <div className="viz-heading">
+          <PanelTitle viz="canicule" title={strings.title} lang={lang} />
+          <p className="sub sheet-hide">{subtitle}</p>
+        </div>
         <div className="flow-controls">
           <button
             className="moment-toggle"

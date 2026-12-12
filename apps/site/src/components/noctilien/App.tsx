@@ -6,6 +6,7 @@ import { nearestStops } from "@/lib/noctilien/geo";
 import { STRINGS, loadLang, saveLang, type Lang } from "@/lib/noctilien/i18n";
 import { buildHash, parseHash, type MapView } from "@/lib/noctilien/urlState";
 import LangToggle from "../LangToggle";
+import { HomeLink, PanelTitle, SheetChevron } from "../viz/PanelParts";
 import VizInfo from "../viz/VizInfo";
 import VizLinks from "../viz/VizLinks";
 import NoctilienMap from "./NoctilienMap";
@@ -146,13 +147,8 @@ export default function App() {
       />
 
       <div className={`panel${sheetOpen ? "" : " collapsed"}`}>
-        <a className="home-link" href="/">
-          ← Paris Viz
-        </a>
-        <div className="panel-title-row">
-          <h1>
-            Noctilien <span className="panel-sub">{strings.subtitle}</span>
-          </h1>
+        <div className="flow-topbar">
+          <HomeLink />
           <LangToggle lang={lang} onChange={switchLang} />
           <VizInfo viz="noctilien" lang={lang} />
           <button
@@ -161,8 +157,15 @@ export default function App() {
             aria-expanded={sheetOpen}
             onClick={() => setSheetOpen((open) => !open)}
           >
-            {sheetOpen ? "⌄" : "⌃"}
+            <SheetChevron open={sheetOpen} />
           </button>
+        </div>
+        <div className="viz-heading">
+          <PanelTitle
+            viz="noctilien"
+            title={`Noctilien - ${strings.subtitle}`}
+            lang={lang}
+          />
         </div>
         <div className="search-row">
           <SearchBox onSelect={selectTarget} strings={strings} />
