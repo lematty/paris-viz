@@ -1,5 +1,4 @@
-import { test, expect, type Page } from "./fixtures";
-import { mockBasemap } from "./basemap";
+import { test, expect } from "./fixtures";
 
 /** Mobile: panels are bottom sheets, collapsed by default; noctilien has a
  * geolocate button. Same mocks as the desktop suites. */
@@ -10,15 +9,7 @@ test.use({
   permissions: ["geolocation"],
 });
 
-async function setup(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await mockBasemap(page);
-  return errors;
-}
-
 test("noctilien sheet starts collapsed and expands", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto("/noctilien");
   await expect(page.locator(".panel")).toHaveClass(/collapsed/);
   await expect(page.locator(".panel-hint")).toBeHidden();
@@ -26,31 +17,24 @@ test("noctilien sheet starts collapsed and expands", async ({ page }) => {
   await expect(page.locator('input[type="search"]')).toBeVisible();
   await page.click(".sheet-toggle");
   await expect(page.locator(".panel-hint")).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test("geolocate button lists nearest stops and opens the sheet", async ({
   page,
 }) => {
-  const errors = await setup(page);
   await page.goto("/noctilien");
   await page.click(".locate-btn");
   await expect(page.locator(".nearest li").first()).toBeVisible();
   await expect(page.locator(".nearest-header")).toContainText("My location");
   await expect(page.locator(".panel")).not.toHaveClass(/collapsed/);
-  expect(errors).toEqual([]);
 });
 
 test("flux sheet keeps clock and controls when collapsed", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto("/flux?modes=tram&paused=1&t=30600");
-  await page.waitForFunction(() => !document.querySelector(".mode-loading"), {
-    timeout: 60_000,
-  });
+  await page.waitForFunction(() => !document.querySelector(".mode-loading"));
   await expect(page.locator(".flow-panel")).toHaveClass(/collapsed/);
   await expect(page.locator(".flow-clock")).toBeVisible();
   await expect(page.locator(".flow-modes")).toBeHidden();
   await page.click(".sheet-toggle");
   await expect(page.locator(".flow-modes")).toBeVisible();
-  expect(errors).toEqual([]);
 });

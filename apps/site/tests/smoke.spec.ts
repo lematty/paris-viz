@@ -1,30 +1,18 @@
-import { test, expect, type Page } from "./fixtures";
-import { mockBasemap } from "./basemap";
+import { test, expect, expectDrawn, type Page } from "./fixtures";
 
 /**
  * Smoke tests for the flux animated map. The basemap style is mocked
  * (hermetic); the flow data comes from our own public/ directory. Tests pin
  * the page to the smallest mode (tram), paused at a fixed time, and assert
- * on DOM/app state - CI runners rasterize WebGL in software, so painted
- * pixels are deliberately never asserted.
+ * on DOM/app state, never on painted pixels.
  */
 
 const FLUX_URL = "/flux?modes=tram&paused=1&t=30600";
 
-async function setup(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await mockBasemap(page);
-  return errors;
-}
-
 const dataReady = (page: Page) =>
-  page.waitForFunction(() => !document.querySelector(".mode-loading"), {
-    timeout: 60_000,
-  });
+  page.waitForFunction(() => !document.querySelector(".mode-loading"));
 
 test("landing page lists the visualizations", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto("/");
   await expect(page.locator("h1")).toHaveText("Paris Viz");
   await expect(page.locator(".vt-theme")).toHaveCount(4);
@@ -46,13 +34,11 @@ test("landing page lists the visualizations", async ({ page }) => {
   });
   await page.click('.vt-item:has-text("Flux")');
   await expect(page).toHaveURL(/\/flux/);
-  expect(errors).toEqual([]);
 });
 
 test("about page gives sources and methods for every map", async ({
   page,
 }) => {
-  const errors = await setup(page);
   await page.goto("/about");
   await expect(page.locator("h1")).toHaveText("About the data");
   await expect(page.locator(".vt-ab-entry")).toHaveCount(11);
@@ -60,24 +46,25 @@ test("about page gives sources and methods for every map", async ({
   await expect(page.locator("#crue .vt-ab-sources a")).toHaveCount(2);
   await page.click(".vt-brand");
   await expect(page).toHaveURL(/\/$/);
-  expect(errors).toEqual([]);
 });
 
 test("unknown pages get the 404 with a way back to every map", async ({
   page,
+  errors,
 }) => {
-  const errors = await setup(page);
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Page not found");
   await expect(page.locator(".vt-nf-grid a")).toHaveCount(11);
-  expect(errors).toEqual([]);
+  // the browser logs the 404 response itself
+  await expect
+    .poll(() => errors.splice(0))
+    .toEqual([expect.stringContaining("404")]);
 });
 
 test("flux loads tram data, pinned time shows on the clock", async ({
   page,
 }) => {
-  const errors = await setup(page);
   await page.goto(FLUX_URL);
   await dataReady(page);
   await expect(page.locator(".flow-clock")).toHaveText("08:30");
@@ -92,22 +79,19 @@ test("flux loads tram data, pinned time shows on the clock", async ({
   await expect(
     page.locator('.flow-mode:has-text("Métro") input'),
   ).not.toBeChecked();
-  expect(errors).toEqual([]);
+  await expectDrawn(page);
 });
 
 test("mode checkbox hides its line chips", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto(FLUX_URL);
   await dataReady(page);
   await page.locator('.flow-mode:has-text("Tram") input').uncheck();
   await expect(page.locator(".line-pill")).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 test("clicking a line chip solos it, clicking again restores", async ({
   page,
 }) => {
-  const errors = await setup(page);
   await page.goto(FLUX_URL);
   await dataReady(page);
   const chip = page.locator('.line-pill:has-text("T1")').first();
@@ -116,55 +100,40 @@ test("clicking a line chip solos it, clicking again restores", async ({
   expect(await page.locator(".line-pill.dimmed").count()).toBeGreaterThan(5);
   await chip.click();
   await expect(page.locator(".line-pill.dimmed")).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 test("bus mode loads meta and the hourly chunks around the clock", async ({
   page,
 }) => {
-  const errors = await setup(page);
   const chunkResponse = page.waitForResponse(
     (r) => r.url().includes("bus-") && r.status() === 200,
-    { timeout: 60_000 },
   );
   await page.goto("/flux?modes=bus&paused=1&t=30600");
   await expect(page.locator('.flow-mode:has-text("Bus") input')).toBeChecked();
   await chunkResponse; // at least one hourly chunk fetched
   // loading indicator eventually clears
-  await page.waitForFunction(
-    () => !document.querySelector(".mode-loading"),
-    { timeout: 120_000 },
-  );
-  expect(errors).toEqual([]);
+  await dataReady(page);
 });
 
 test("day-type selector reloads data for the chosen day", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto(FLUX_URL);
   await dataReady(page);
   const weekdaySub = await page.locator(".sub").textContent();
   const sundayData = page.waitForResponse(
     (r) => r.url().includes("/flow/sunday/tram.json") && r.status() === 200,
-    { timeout: 60_000 },
   );
   await page.getByRole("radio", { name: "Sunday" }).click();
   await sundayData;
   await dataReady(page);
   // a different service date (and trip count) shows in the subtitle
   await expect(page.locator(".sub")).not.toHaveText(weekdaySub!);
-  expect(errors).toEqual([]);
 });
 
 test("pressing play advances the clock", async ({ page }) => {
-  test.slow();
-  const errors = await setup(page);
   await page.goto(FLUX_URL);
   await dataReady(page);
   await expect(page.locator(".flow-clock")).toHaveText("08:30");
   await page.click('button[aria-label="Play"]');
   // ×60: one real second ≈ one simulated minute
-  await expect(page.locator(".flow-clock")).not.toHaveText("08:30", {
-    timeout: 60_000,
-  });
-  expect(errors).toEqual([]);
+  await expect(page.locator(".flow-clock")).not.toHaveText("08:30");
 });

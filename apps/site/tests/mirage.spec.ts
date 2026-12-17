@@ -1,27 +1,15 @@
-import { test, expect, type Page } from "./fixtures";
-import { mockBasemap } from "./basemap";
+import { test, expect, expectDrawn, type Page } from "./fixtures";
 
 /** Smoke tests for the /mirage tourist-flats map (tiles mocked). */
 
-async function setup(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await mockBasemap(page);
-  return errors;
-}
-
 const loaded = (page: Page) =>
-  expect(page.locator(".sub")).toContainText("Airbnb listings", {
-    timeout: 30_000,
-  });
+  expect(page.locator(".sub")).toContainText("Airbnb listings");
 
 test("mirage loads the listings, pinned month on the clock", async ({
   page,
 }) => {
-  const errors = await setup(page);
   const bin = page.waitForResponse(
     (r) => r.url().includes("/mirage/listings.bin") && r.status() === 200,
-    { timeout: 60_000 },
   );
   await page.goto("/mirage?paused=1&t=283");
   await loaded(page);
@@ -36,11 +24,10 @@ test("mirage loads the listings, pinned month on the clock", async ({
     /number/,
   );
   await expect(page.locator('.viz-links a[href="/strates"]')).toHaveCount(1);
-  expect(errors).toEqual([]);
+  await expectDrawn(page);
 });
 
 test("the legend status filter applies", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto("/mirage?paused=1&t=283");
   await loaded(page);
   const rows = page.locator(".mirage-legend-row");
@@ -51,23 +38,19 @@ test("the legend status filter applies", async ({ page }) => {
   await rows.nth(1).click();
   await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "false");
   await expect(rows.nth(0)).not.toHaveClass(/dimmed/);
-  expect(errors).toEqual([]);
 });
 
 test("?statut=sans preselects the unregistered filter", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto("/mirage?paused=1&t=283&statut=sans");
   await loaded(page);
   const rows = page.locator(".mirage-legend-row");
   await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "true");
   await expect(rows.nth(3)).toHaveClass(/dimmed/);
-  expect(errors).toEqual([]);
 });
 
 test("story button pins the median arrival month, then offers the full tide", async ({
   page,
 }) => {
-  const errors = await setup(page);
   await page.goto("/mirage?paused=1&t=130");
   await loaded(page);
   await expect(page.locator(".story-btn")).toContainText("half of today's");
@@ -77,18 +60,12 @@ test("story button pins the median arrival month, then offers the full tide", as
   await expect(page.locator(".story-btn")).toContainText("Back to");
   await page.locator(".story-btn").click();
   await expect(page.locator(".story-btn")).toContainText("half of today's");
-  expect(errors).toEqual([]);
 });
 
 test("pressing play advances the month", async ({ page }) => {
-  test.slow();
-  const errors = await setup(page);
   await page.goto("/mirage?paused=1&t=283");
   await loaded(page);
   await expect(page.locator(".flow-clock")).toHaveText("Aug 2023");
   await page.click('button[aria-label="Play"]');
-  await expect(page.locator(".flow-clock")).not.toHaveText("Aug 2023", {
-    timeout: 60_000,
-  });
-  expect(errors).toEqual([]);
+  await expect(page.locator(".flow-clock")).not.toHaveText("Aug 2023");
 });
