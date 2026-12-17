@@ -126,12 +126,14 @@ pnpm test              # Playwright smoke suites (external services mocked)
 generates them during the build when missing. On Vercel the source downloads
 (IDFM GTFS ~160 MB, Airparif CSVs) are cached in `.next/cache` between
 builds, so ordinary deploys skip the downloads and survive upstream outages;
-cached sources older than 5 days are re-fetched, which is what makes the
-twice-monthly refresh pick up new data. The
-scheduled workflow (`.github/workflows/refresh-data.yml`) just pings a Vercel
-Deploy Hook on the 1st and 15th - the feed only covers ~30 days. It needs the
-`VERCEL_DEPLOY_HOOK` repository secret (Vercel → Settings → Git → Deploy
-Hooks). CI caches the GTFS zip per month.
+cached sources older than 5 days are re-fetched.
+
+Every Monday CI downloads all sources afresh, builds and runs the smoke suite,
+then pings a Vercel Deploy Hook, which builds without that cache, and waits for
+the result, so a failed refresh shows up as a failed run. The feed only covers
+~30 days. The job needs the `VERCEL_DEPLOY_HOOK` repository secret (Vercel →
+Settings → Git → Deploy Hooks). Other CI runs reuse that week's downloads and
+artifacts from the cache.
 
 Commits that touch only docs, tests, CI or agent config skip the Vercel build
 (`ignoreCommand` in `apps/site/vercel.json`). A deployment of a commit more
