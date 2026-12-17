@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 import { mockBasemap } from "./basemap";
 
 /** Smoke tests for the /crue flood map (tiles mocked, Hub'Eau mocked out). */
