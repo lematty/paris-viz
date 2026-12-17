@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -102,3 +102,51 @@ jobs:
           path: apps/site/test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  # scheduled and manual runs redeploy the site with fresh data once the tests
+  # pass; VERCEL_DEPLOY_HOOK holds the URL of a Vercel Deploy Hook for main
+  refresh:
+    needs: smoke
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      statuses: read
+    steps:
+      - name: Deploy and wait for Vercel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "::error::VERCEL_DEPLOY_HOOK secret is not set"
+            exit 1
+          fi
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          statuses() {
+            gh api "repos/$GITHUB_REPOSITORY/commits/$sha/statuses?per_page=100" \
+              --jq '[.[] | select(.context == "Vercel")]'
+          }
+          # target_url is unique to a deployment
+          known=$(statuses | jq -c 'map(.target_url)')
+          curl -fsS -X POST --url-query buildCache=false "$VERCEL_DEPLOY_HOOK"
+          for _ in $(seq 120); do
+            sleep 15
+            result=$(statuses | jq -r --argjson known "$known" \
+              'map(select(.target_url | IN($known[]) | not)) | max_by(.id) // empty | "\(.state): \(.description) \(.target_url)"') || continue
+            case "$result" in
+              "success: Canceled by Ignored Build Step"*)
+                echo "::error::Vercel skipped the build of $sha, the live site keeps its previous data"
+                exit 1 ;;
+              success:*)
+                echo "$result"
+                exit 0 ;;
+              failure:* | error:*)
+                echo "::error::The live site keeps its previous data. $result"
+                exit 1 ;;
+            esac
+          done
+          echo "::error::No deployment result from Vercel after 30 minutes"
+          exit 1

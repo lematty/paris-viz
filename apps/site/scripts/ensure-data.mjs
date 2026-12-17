@@ -2,13 +2,13 @@
  * Prebuild step: generate the data artifacts if they are missing.
  *
  * Generated data is NOT committed (it would grow the repo by tens of MB
- * twice a month). Locally the artifacts persist between builds so this is a
+ * every week). Locally the artifacts persist between builds so this is a
  * no-op. On Vercel every build starts from a clean checkout and regenerates
  * everything - but the DOWNLOADS (IDFM GTFS ~160 MB, Airparif CSVs ~100 MB)
  * are cached in .next/cache, which Vercel persists between builds. That
  * makes deploys resilient to upstream outages and much faster. Cached
- * sources older than MAX_AGE_DAYS are pruned so the twice-monthly refresh
- * deploy actually fetches new data instead of reusing a stale cache.
+ * sources older than MAX_AGE_DAYS are pruned. The weekly refresh deploy
+ * runs without that cache and downloads everything afresh.
  */
 import { execSync } from "node:child_process";
 import { existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
