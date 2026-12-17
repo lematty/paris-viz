@@ -1,27 +1,15 @@
-import { test, expect, type Page } from "./fixtures";
-import { mockBasemap } from "./basemap";
+import { test, expect, expectDrawn, type Page } from "./fixtures";
 
 /** Smoke tests for the /logis social-housing map (tiles mocked). */
 
-async function setup(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await mockBasemap(page);
-  return errors;
-}
-
 const loaded = (page: Page) =>
-  expect(page.locator(".sub")).toContainText("social dwellings", {
-    timeout: 30_000,
-  });
+  expect(page.locator(".sub")).toContainText("social dwellings");
 
 test("logis loads the dwellings, pinned year on the clock", async ({
   page,
 }) => {
-  const errors = await setup(page);
   const bin = page.waitForResponse(
     (r) => r.url().includes("/logis/groups.bin") && r.status() === 200,
-    { timeout: 60_000 },
   );
   await page.goto("/logis?paused=1&t=28");
   await loaded(page);
@@ -36,11 +24,10 @@ test("logis loads the dwellings, pinned year on the clock", async ({
     /1894/,
   );
   await expect(page.locator('.viz-links a[href="/mirage"]')).toHaveCount(1);
-  expect(errors).toEqual([]);
+  await expectDrawn(page);
 });
 
 test("the legend financing filter applies", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto("/logis?paused=1&t=90");
   await loaded(page);
   const rows = page.locator(".mirage-legend-row");
@@ -51,23 +38,19 @@ test("the legend financing filter applies", async ({ page }) => {
   await rows.nth(0).click();
   await expect(rows.nth(0)).toHaveAttribute("aria-pressed", "false");
   await expect(rows.nth(1)).not.toHaveClass(/dimmed/);
-  expect(errors).toEqual([]);
 });
 
 test("?finan=hbm preselects the pink-belt filter", async ({ page }) => {
-  const errors = await setup(page);
   await page.goto("/logis?paused=1&t=90&finan=hbm");
   await loaded(page);
   const rows = page.locator(".mirage-legend-row");
   await expect(rows.nth(0)).toHaveAttribute("aria-pressed", "true");
   await expect(rows.nth(3)).toHaveClass(/dimmed/);
-  expect(errors).toEqual([]);
 });
 
 test("story button pins the 1935 belt, then offers the whole stock", async ({
   page,
 }) => {
-  const errors = await setup(page);
   await page.goto("/logis?paused=1&t=0");
   await loaded(page);
   await expect(page.locator(".story-btn")).toContainText("pink belt");
@@ -77,18 +60,12 @@ test("story button pins the 1935 belt, then offers the whole stock", async ({
   await expect(page.locator(".story-btn")).toContainText("Back to today");
   await page.locator(".story-btn").click();
   await expect(page.locator(".story-btn")).toContainText("pink belt");
-  expect(errors).toEqual([]);
 });
 
 test("pressing play advances the year", async ({ page }) => {
-  test.slow();
-  const errors = await setup(page);
   await page.goto("/logis?paused=1&t=28");
   await loaded(page);
   await expect(page.locator(".flow-clock")).toHaveText("1945");
   await page.click('button[aria-label="Play"]');
-  await expect(page.locator(".flow-clock")).not.toHaveText("1945", {
-    timeout: 60_000,
-  });
-  expect(errors).toEqual([]);
+  await expect(page.locator(".flow-clock")).not.toHaveText("1945");
 });

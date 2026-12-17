@@ -1,66 +1,43 @@
-import { test, expect, type Page } from "./fixtures";
-import { mockBasemap } from "./basemap";
+import { test, expect, expectDrawn } from "./fixtures";
 
 /** Smoke tests for the /crue flood map (tiles mocked, Hub'Eau mocked out). */
 
-async function setup(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await mockBasemap(page);
+test.beforeEach(async ({ page }) => {
   // keep the suite hermetic: no live Seine level in tests
   await page.route("**/hubeau.eaufrance.fr/**", (route) =>
     route.fulfill({ contentType: "application/json", body: '{"data":[]}' }),
   );
-  return errors;
-}
+});
 
 test("crue loads terrain and buildings, pinned gauge on the clock", async ({
   page,
 }) => {
-  const errors = await setup(page);
   const water = page.waitForResponse(
     (r) => r.url().includes("/crue/water.bin") && r.status() === 200,
-    { timeout: 60_000 },
   );
   await page.goto("/crue?paused=1&g=6.1");
-  await expect(page.locator(".sub")).toContainText("buildings", {
-    timeout: 30_000,
-  });
+  await expect(page.locator(".sub")).toContainText("buildings");
   await water;
   await expect(page.locator(".flow-clock")).toHaveText("6.10 m");
   // 6.10 m is the June 2016 mark
   await expect(page.locator(".clock-note")).toContainText("2016");
   await expect(page.locator('.viz-links a[href="/vertige"]')).toHaveCount(1);
-  expect(errors).toEqual([]);
+  await expectDrawn(page);
 });
 
 test("story button pins the 1910 record, then offers 2016", async ({ page }) => {
-  test.slow();
-  const errors = await setup(page);
   await page.goto("/crue?paused=1&g=1");
-  await expect(page.locator(".sub")).toContainText("buildings", {
-    timeout: 30_000,
-  });
+  await expect(page.locator(".sub")).toContainText("buildings");
   await page.locator(".story-btn").first().click();
-  await expect(page.locator(".flow-clock")).toHaveText("8.62 m", {
-    timeout: 60_000,
-  });
+  await expect(page.locator(".flow-clock")).toHaveText("8.62 m");
   await expect(page.locator(".clock-note")).toContainText("1910");
   await expect(page.locator(".story-btn").first()).toContainText("2016");
-  expect(errors).toEqual([]);
 });
 
 test("pressing play raises the water", async ({ page }) => {
-  test.slow();
-  const errors = await setup(page);
   await page.goto("/crue?paused=1&g=3");
-  await expect(page.locator(".sub")).toContainText("buildings", {
-    timeout: 30_000,
-  });
+  await expect(page.locator(".sub")).toContainText("buildings");
   await expect(page.locator(".flow-clock")).toHaveText("3.00 m");
   await page.click('button[aria-label="Play"]');
-  await expect(page.locator(".flow-clock")).not.toHaveText("3.00 m", {
-    timeout: 60_000,
-  });
-  expect(errors).toEqual([]);
+  await expect(page.locator(".flow-clock")).not.toHaveText("3.00 m");
 });

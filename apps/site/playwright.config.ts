@@ -10,14 +10,16 @@ const systemBrowser = [
 
 export default defineConfig({
   testDir: "tests",
-  timeout: 90_000,
+  timeout: 30_000,
+  expect: { timeout: 15_000 },
   retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
     baseURL: "http://localhost:7835",
     viewport: { width: 1440, height: 900 },
+    trace: "on-first-retry",
     launchOptions: {
-      // CI runners have no GPU; SwiftShader gives deck.gl a software WebGL
-      // context. Tests only assert on DOM state, never on painted pixels.
+      // CI runners have no GPU; SwiftShader provides a software WebGL context
       args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
       ...(!process.env.CI && systemBrowser
         ? { executablePath: systemBrowser }

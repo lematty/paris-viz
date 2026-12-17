@@ -141,8 +141,9 @@ than five minutes old, which is what the hook and a manual redeploy produce,
 always builds.
 
 CI runs the smoke suite on every push and pull request. Tests pin `/flux` to
-the smallest mode, paused, and assert on DOM state only - CI runners have no
-GPU, so painted WebGL pixels are never asserted.
+the smallest mode, paused, and assert on DOM state, on browser errors and on
+each map having drawn something. CI runners have no GPU, so draw calls are
+counted rather than rasterised, and painted pixels are never asserted.
 
 ## Data sources
 
